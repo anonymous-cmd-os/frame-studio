@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FrameStudio — A4 Frames (Gallery + Admin)</title>
+  <style>
+    :root{--brand:#1f6feb;--muted:#6b7280;--card:#fff;--accent:#10b981;--danger:#ef4444;--max-width:1200px;--a4-ratio:1.414}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;background:linear-gradient(180deg,#f8fafc 0%, #fff 100%);color:#0f172a}
+    .container{max-width:var(--max-width);margin:0 auto;padding:18px}
+    header{position:sticky;top:0;background:transparent;padding:12px 0;z-index:40}
+    .nav{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:42px;height:42;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#1f6feb,#10b981);color:#fff;font-weight:700}
+    nav ul{display:flex;gap:12px;list-style:none;padding:0;margin:0}
+    nav a{text-decoration:none;color:var(--muted);padding:8px;border-radius:6px}
+    nav a:hover{background:#eef2ff;color:var(--brand)}
+    .pill{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #e6eef8}
+    input[type="text"], input[type="number"], input[type="password"], textarea, select{padding:8px;border-radius:8px;border:1px solid #e6eef8;background:transparent}
+    .btn{background:var(--brand);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--brand);border:1px solid rgba(31,111,235,0.12)}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:12px}
+    .price-card{background:linear-gradient(#fff,#fbfdff);padding:12px;border-radius:12px}
+    .thumb{width:100%;aspect-ratio:1 / var(--a4-ratio);object-fit:cover;border-radius:8px;border:6px solid #f3f6fb;background:#fff}
+    .muted{color:var(--muted)}
+    .cart-modal{position:fixed;right:18px;bottom:18px;width:420px;background:#fff;border-radius:12px;box-shadow:0 18px 40px rgba(2,6,23,0.18);padding:12px;display:none;z-index:80}
+    .cart-modal.open{display:block}
+    .toast-stack{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+    .toast{background:rgba(16,185,129,0.95);color:#fff;padding:8px 12px;border-radius:999px}
+    .overlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(2,6,23,0.5);display:flex;align-items:center;justify-content:center;z-index:300}
+    .modal{background:#fff;border-radius:12px;padding:18px;max-width:720px;width:100%;box-shadow:0 12px 36px rgba(2,6,23,0.3);max-height:90vh;overflow:auto}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .form-row{margin-bottom:8px}
+    .required{border-left:3px solid #f3f6fb;padding-left:8px}
+    .pay-area{display:flex;gap:12px;align-items:center;flex-direction:column;text-align:center}
+    .qr-img{max-width:260px;border-radius:8px;border:6px solid #fff;background:#fff;box-shadow:0 8px 30px rgba(2,6,23,0.08)}
+    .countdown{font-weight:700;color:var(--brand)}
+    .muted-small{font-size:13px;color:var(--muted)}
+    .hidden{display:none}
+    .featured-panel{background:linear-gradient(180deg,#fff,#fbfdff);padding:12px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:10px}
+    .upload-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .a4-preview{width:100%;border-radius:8px;border:6px solid #f3f6fb;background:#fff;padding:8px;display:flex;align-items:center;justify-content:center}
+    .a4-preview img{max-width:100%;height:auto;display:block}
+    .order-result{display:flex;gap:12px;align-items:center}
+    @media (max-width:900px){ .hero{grid-template-columns:1fr;gap:12px} .form-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">FS</div>
+        <div>
+          <div style="font-weight:700">FrameStudio</div>
+          <div style="font-size:12px;color:var(--muted)">A4 photo frames</div>
+        </div>
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#products">Gallery</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="pill">
+          <input id="searchInput" type="text" placeholder="Search (wedding, pet...)" />
+          <select id="orientationFilter"><option value="all">All</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        </div>
+
+        <button id="openCartBtn" class="btn cart-btn" aria-label="Open cart">Cart <span id="cartBadge" class="badge" style="display:none">0</span></button>
+        <button id="openAdminBtn" class="btn secondary">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div>
+        <h1>Beautiful A4 frames to cherish your moments</h1>
+        <p class="muted">Preview A4 frames, upload/manage images with Admin. Price: <strong id="displayPrice">₹399</strong> per image.</p>
+
+        <div class="featured-panel" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>Custom A4 Upload & Preview</strong>
+              <div class="muted small">Upload your photo, convert to high-quality A4 and preview it here.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="clearCustomBtn" class="btn secondary" title="Clear custom preview">Clear</button>
+            </div>
+          </div>
+
+          <div class="upload-controls">
+            <input id="customFileInput" type="file" accept="image/*" />
+            <label>
+              Quality:
+              <select id="customQuality"><option value="0.95">95%</option><option value="0.9" selected>90%</option><option value="0.85">85%</option><option value="0.8">80%</option></select>
+            </label>
+            <button id="convertBtn" class="btn">Convert to A4</button>
+            <button id="downloadA4Btn" class="btn secondary" style="display:none">Download A4</button>
+            <button id="emailA4Btn" class="btn" style="display:none">Send A4 to shop</button>
+          </div>
+
+          <div class="a4-preview" id="a4PreviewContainer">
+            <div class="muted">No custom image yet. The A4 preview will appear here after conversion.</div>
+          </div>
+
+          <div style="margin-top:6px" class="muted small">After checkout the server will send order + attachment to the shop email. See README for server steps.</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(180deg,#fff,#fbfdff);padding:12px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,0.06)">
+        <div style="border-radius:8px;overflow:hidden">
+          <img id="featuredImg" src="" alt="Featured" style="width:100%;display:block" />
+        </div>
+        <div style="margin-top:10px">
+          <strong id="featuredTitle">Featured</strong>
+          <div class="muted">Click a thumbnail to feature it.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="products">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 style="margin-top:18px">Gallery</h2>
+          <p class="muted">Portrait and landscape A4 previews (Unsplash samples + your uploads).</p>
+        </div>
+        <div class="muted small">Showing <span id="visibleCount">0</span> / <span id="totalCount">0</span></div>
+      </div>
+      <div id="productsGrid" class="cards" aria-live="polite"></div>
+    </section>
+
+    <section id="pricing">
+      <h2 style="margin-top:18px">Pricing</h2>
+      <div class="price-card" style="margin-top:12px">
+        <h4>Standard Package</h4>
+        <p class="muted">A4 framed print. Custom finishes available on request.</p>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2 style="margin-top:18px">About</h2>
+      <p class="muted">This demo stores uploaded images locally (browser). Export images to backup or host externally for production use.</p>
+    </section>
+
+    <div id="cartModal" class="cart-modal" aria-hidden="true" role="dialog" aria-label="Cart">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Your Cart</strong>
+        <button onclick="toggleCart()" style="background:transparent;border:0;cursor:pointer">✕</button>
+      </div>
+      <div id="cartItems" style="margin-top:8px"></div>
+      <div id="cartFooter" style="margin-top:12px;display:none">
+        <div style="display:flex;justify-content:space-between"><div class="muted">Subtotal</div><div id="cartTotal"></div></div>
+        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="checkoutBtn">Checkout</button><button class="btn secondary" onclick="clearCart()">Clear</button></div>
+      </div>
+    </div>
+
+    <aside id="adminSidebar" class="admin-sidebar" aria-hidden="true" role="dialog" aria-label="Admin">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Admin — Upload & Manage</strong>
+        <div style="display:flex;gap:8px">
+          <button id="adminLogoutBtn" class="btn secondary">Logout</button>
+          <button id="closeAdminBtn" class="btn secondary">Close</button>
+        </div>
+      </div>
+
+      <div class="upload-area" id="uploadArea" style="margin-top:12px">
+        <div class="small">Drag & drop images here or choose files. Stage images and optionally mark them to be locked on save so they persist and can't be removed accidentally.</div>
+        <input id="fileInput" type="file" accept="image/*" multiple style="display:none" />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn secondary" onclick="document.getElementById('fileInput').click()">Choose files</button>
+          <button class="btn" onclick="stageSelected()">Stage selected</button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <label class="small">Compression</label>
+          <input id="qualityRange" type="range" min="50" max="95" value="85" />
+          <div id="qualityValue" class="small">85%</div>
+        </div>
+
+        <div style="margin-top:8px">
+          <label class="small">Add remote image URL</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input id="imageUrlInput" placeholder="https://..." />
+            <select id="imageOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+            <button class="btn" onclick="addImageUrl()">Add</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;border-top:1px dashed #eef2f6;padding-top:12px">
+          <div class="small-muted">Payment QR (Paytm): upload a scanner image to show to customers at checkout.</div>
+          <input id="paytmUpload" type="file" accept="image/*" style="margin-top:8px" />
+          <div style="margin-top:8px">
+            <button class="btn" onclick="savePaytmQr()">Save Paytm QR</button>
+            <button class="btn secondary" onclick="clearPaytmQr()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <strong>Staged uploads</strong>
+        <div id="stagedList" class="user-list"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="ok" onclick="saveStaged()">Save to gallery</button>
+          <button class="danger" onclick="clearStaged()">Clear staged</button>
+        </div>
+      </div>
+
+      <hr style="margin:12px 0;border-top:1px solid #eef2f7" />
+
+      <div>
+        <strong>Your uploaded images</strong>
+        <div id="userImagesList" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn secondary" onclick="exportUserImages()">Export JSON</button>
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+          <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <button class="danger" onclick="clearAllUserImages()">Delete all (unlocked)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <strong>Settings</strong>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+            <label class="small">Default price</label>
+            <input id="defaultPrice" type="number" min="1" style="width:120px" />
+            <button class="btn" onclick="saveSettings()">Save</button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <label class="small">Admin password</label>
+            <input id="adminPasswordInput" placeholder="set/change password" type="password" />
+            <button class="btn secondary" onclick="changeAdminPassword()">Set</button>
+          </div>
+          <div class="small muted" style="margin-top:8px">Default admin password is <strong>0099</strong> (stored hashed client-side).</div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  </main>
+
+  <footer>© FrameStudio — All rights reserved.</footer>
+
+  <!-- Checkout modal -->
+  <div id="checkoutOverlay" class="overlay hidden" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Checkout">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Checkout — Shipping address & Payment</strong>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="closeCheckoutBtn" class="btn secondary">Close</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <form id="checkoutForm">
+          <div class="form-grid">
+            <div class="form-row required"><label>First name *</label><input id="addrFirstName" type="text" required /></div>
+            <div class="form-row required"><label>Last name *</label><input id="addrLastName" type="text" required /></div>
+
+            <div class="form-row required"><label>Mobile no. *</label><input id="addrMobile" type="text" inputmode="tel" pattern="[0-9+\-() ]{6,}" required /></div>
+            <div class="form-row required"><label>Alternative no. *</label><input id="addrAltMobile" type="text" inputmode="tel" pattern="[0-9+\-() ]{6,}" required /></div>
+
+            <div class="form-row"><label>House no. (optional)</label><input id="addrHouseNo" type="text" /></div>
+            <div class="form-row"><label>Street (optional)</label><input id="addrStreet" type="text" /></div>
+
+            <div class="form-row required"><label>Landmark *</label><input id="addrLandmark" type="text" required /></div>
+
+            <div class="form-row required"><label>Pincode (6 digits) *</label><input id="addrPincode" type="text" inputmode="numeric" minlength="6" maxlength="6" required /></div>
+
+            <div class="form-row required">
+              <label>State *</label>
+              <select id="addrState" required>
+                <option value="">Select state / UT</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Puducherry</option>
+              </select>
+            </div>
+
+            <div class="form-row required" id="districtContainer">
+              <label>District *</label>
+              <select id="addrDistrictSelect" class="hidden" aria-hidden="true"></select>
+              <input id="addrDistrictInput" type="text" placeholder="District" />
+            </div>
+
+            <div class="form-row required"><label>Village / City / Town *</label><input id="addrCity" type="text" required /></div>
+            <div class="form-row required"><label>Post office *</label><input id="addrPostOffice" type="text" required /></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <button class="btn" type="submit">Submit address & pay</button>
+            <div class="muted-small">All fields are required except House no. and Street.</div>
+          </div>
+        </form>
+      </div>
+
+      <div id="paymentArea" class="pay-area hidden" style="margin-top:18px">
+        <div id="paymentMessage" class="muted-small">Show this Paytm scanner to complete payment.</div>
+        <img id="paytmQrImg" class="qr-img" src="" alt="Paytm QR" />
+        <div style="margin-top:8px">Time remaining: <span id="qrCountdown" class="countdown">03:00</span></div>
+        <div id="payStatus" style="margin-top:8px" class="muted-small"></div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button id="payAgainBtn" class="btn hidden">Show QR again</button>
+          <button id="paidBtn" class="btn secondary">I have paid (complete order)</button>
+        </div>
+
+        <div id="orderResult" style="margin-top:16px" class="hidden">
+          <div class="order-result">
+            <div>
+              <div><strong>Order ID:</strong> <span id="orderIdText"></span></div>
+              <div class="muted small">We emailed your order to the shop and saved the order locally.</div>
+            </div>
+            <div>
+              <img id="orderBarcode" src="" alt="Order barcode" width="140" height="140" />
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <button id="downloadReceiptBtn" class="btn">Download receipt (text)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- client script: conversion, cart, checkout & server POST wiring ---
+    const A4_PORTRAIT = { w: 2480, h: 3508 };
+    const A4_LANDSCAPE = { w: 3508, h: 2480 };
+
+    function pushToast(txt, ms=2500){ const s = document.getElementById('toastStack'); const t = document.createElement('div'); t.className='toast'; t.textContent = txt; s.appendChild(t); setTimeout(()=>{ t.style.opacity='0'; }, ms-500); setTimeout(()=> t.remove(), ms); }
+
+    function fileToDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload = ()=> res(r.result); r.onerror = ()=> rej(); r.readAsDataURL(file); }); }
+    function dataURLToBlob(dataURL){ const parts = dataURL.split(','); const bstr = atob(parts[1]); const mimeMatch = parts[0].match(/data:(.*?);base64/); const mime = mimeMatch? mimeMatch[1] : 'image/jpeg'; const u8 = new Uint8Array(bstr.length); for (let i=0;i<bstr.length;i++) u8[i] = bstr.charCodeAt(i); return new Blob([u8], { type: mime }); }
+
+    async function convertDataUrlToA4(dataUrl, quality=0.9){ return new Promise((resolve,reject)=>{ const img = new Image(); img.onload = ()=>{ const imgIsLandscape = img.naturalWidth > img.naturalHeight; const canvasW = imgIsLandscape ? A4_LANDSCAPE.w : A4_PORTRAIT.w; const canvasH = imgIsLandscape ? A4_LANDSCAPE.h : A4_PORTRAIT.h; const canvas = document.createElement('canvas'); canvas.width = canvasW; canvas.height = canvasH; const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvasW,canvasH); if(ctx.imageSmoothingEnabled) ctx.imageSmoothingEnabled = true; if(ctx.imageSmoothingQuality) ctx.imageSmoothingQuality = 'high'; const scale = Math.min(canvasW / img.naturalWidth, canvasH / img.naturalHeight); const drawW = Math.round(img.naturalWidth * scale); const drawH = Math.round(img.naturalHeight * scale); const dx = Math.round((canvasW - drawW)/2), dy = Math.round((canvasH - drawH)/2); ctx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight,dx,dy,drawW,drawH); const out = canvas.toDataURL('image/jpeg', quality); resolve({ dataUrl: out, width: canvasW, height: canvasH }); }; img.onerror = ()=> reject(new Error('Failed loading image')); img.src = dataUrl; }); }
+
+    // --- custom a4 UI wiring ---
+    const customFileInput = document.getElementById('customFileInput');
+    const convertBtn = document.getElementById('convertBtn');
+    const a4PreviewContainer = document.getElementById('a4PreviewContainer');
+    const downloadA4Btn = document.getElementById('downloadA4Btn');
+    const emailA4Btn = document.getElementById('emailA4Btn');
+    const customQualitySelect = document.getElementById('customQuality');
+    const clearCustomBtn = document.getElementById('clearCustomBtn');
+
+    let selectedCustomFile = null, lastA4 = { dataUrl:'', width:0, height:0 };
+
+    customFileInput.addEventListener('change', (e)=>{ if(e.target.files && e.target.files[0]){ selectedCustomFile = e.target.files[0]; pushToast('Photo selected'); } else selectedCustomFile = null; });
+
+    convertBtn.addEventListener('click', async ()=>{ if(!selectedCustomFile){ alert('Choose a photo first'); return; } try{ pushToast('Converting to A4...'); const dataUrl = await fileToDataURL(selectedCustomFile); const quality = Number(customQualitySelect.value) || 0.9; const res = await convertDataUrlToA4(dataUrl, quality); lastA4 = res; a4PreviewContainer.innerHTML = ''; const img = document.createElement('img'); img.src = res.dataUrl; a4PreviewContainer.appendChild(img); downloadA4Btn.style.display=''; emailA4Btn.style.display=''; pushToast('A4 ready'); }catch(err){ console.error(err); alert('Conversion failed: ' + (err.message || err)); } });
+
+    downloadA4Btn.addEventListener('click', ()=>{ if(!lastA4.dataUrl) return; const blob = dataURLToBlob(lastA4.dataUrl); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'frame-studio-a4.jpg'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); pushToast('Download started'); });
+
+    emailA4Btn.addEventListener('click', async ()=>{ if(!lastA4.dataUrl){ alert('Convert an image first'); return; } const orderPayload = { orderId: 'preview-' + Date.now(), address: { firstName:'Custom', lastName:'Upload' }, cart: [{ id:'custom-a4', name:'Custom A4', price:0, qty:1 }], note: 'Direct A4 email from custom upload UI' }; const form = new FormData(); form.append('payload', JSON.stringify(orderPayload)); form.append('a4Image', dataURLToBlob(lastA4.dataUrl), 'custom-a4.jpg'); try{ const res = await fetch('/api/order', { method:'POST', body: form }); const data = await res.json(); if(!res.ok) throw new Error(data.error || 'Server error'); alert('Server accepted order. OrderId: ' + data.orderId); }catch(err){ console.error(err); alert('Failed to send to server: ' + (err.message || err)); } });
+
+    clearCustomBtn.addEventListener('click', ()=>{ selectedCustomFile = null; lastA4 = { dataUrl:'', width:0, height:0 }; customFileInput.value=''; a4PreviewContainer.innerHTML = '<div class="muted">No custom image yet. The A4 preview will appear here after conversion.</div>'; downloadA4Btn.style.display='none'; emailA4Btn.style.display='none'; pushToast('Custom cleared'); });
+
+    // --- products & cart ---
+    let userImages = JSON.parse(localStorage.getItem('framestudio_user_images_v1') || '[]');
+    let cart = JSON.parse(localStorage.getItem('framestudio_cart_v1') || '[]');
+
+    const SAMPLE_PORTRAIT_QUERIES = ["couple,portrait,warm","wedding,couple","family,portrait","portrait,studio","mother,child,portrait","pet,dog,portrait","pet,cat,portrait","editorial,portrait","lifestyle,portrait"];
+    const SAMPLE_LANDSCAPE_QUERIES = ["mountain,landscape","beach,sunset,landscape","forest,path,landscape","city,skyline,landscape","lake,reflection,landscape"];
+    const BASE_PRODUCTS = []; let idCounter=1;
+    SAMPLE_PORTRAIT_QUERIES.forEach(q=> BASE_PRODUCTS.push({ id:idCounter++, name:q.split(',')[0]+' (portrait)', price:399, img:`https://source.unsplash.com/1200x1698/?${encodeURIComponent(q)}`, orientation:'portrait'}));
+    SAMPLE_LANDSCAPE_QUERIES.forEach(q=> BASE_PRODUCTS.push({ id:idCounter++, name:q.split(',')[0]+' (landscape)', price:399, img:`https://source.unsplash.com/1698x1200/?${encodeURIComponent(q)}`, orientation:'landscape'}));
+
+    function getAllProducts(){ const base = BASE_PRODUCTS.map(p=>({...p, price: p.price})); const users = userImages.map(u=>({...u, price:u.price||399})); return base.concat(users); }
+    function svgThumb(name,w=600,h=850){ const txt=encodeURIComponent(name||'Image'); return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><rect width='100%' height='100%' fill='%23f3f6fb'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='%236b7280'>${txt}</text></svg>`; }
+
+    const productsGrid = document.getElementById('productsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const orientationFilter = document.getElementById('orientationFilter');
+    const visibleCountEl = document.getElementById('visibleCount'), totalCountEl = document.getElementById('totalCount');
+
+    function renderProducts(){ const q = (searchInput.value||'').trim().toLowerCase(); const orient = orientationFilter.value||'all'; productsGrid.innerHTML=''; const all = getAllProducts(); const filtered = all.filter(p=>{ if(orient!=='all'&&p.orientation!==orient) return false; if(!q) return true; return (p.name||'').toLowerCase().includes(q); }); filtered.forEach(p=>{ const card=document.createElement('div'); card.className='product'; const img=document.createElement('img'); img.className='thumb'+(p.orientation==='landscape'?' landscape':''); img.src = p.img; img.alt = p.name; img.loading='lazy'; img.onerror=function(){ this.onerror=null; this.src = p.orientation==='landscape'? svgThumb(p.name,1698,1200) : svgThumb(p.name,1200,1698); }; img.addEventListener('click', ()=>{ document.getElementById('featuredImg').src = p.img; document.getElementById('featuredTitle').textContent = p.name; }); const h3=document.createElement('h3'); h3.textContent=p.name; const meta=document.createElement('div'); meta.className='meta'; const left=document.createElement('div'); left.innerHTML = `<div style="font-weight:700;color:var(--brand)">₹${p.price}</div><div class="muted" style="font-size:12px">${p.orientation==='landscape'?'A4 landscape':'A4 portrait'}</div>`; const actions=document.createElement('div'); const viewBtn=document.createElement('button'); viewBtn.className='btn secondary'; viewBtn.textContent='View'; viewBtn.addEventListener('click', ()=>{ document.getElementById('featuredImg').src = p.img; document.getElementById('featuredTitle').textContent = p.name; scrollToSection('home'); }); const addBtn=document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Add to cart'; addBtn.addEventListener('click', ()=> addToCart(p)); actions.appendChild(viewBtn); actions.appendChild(addBtn); meta.appendChild(left); meta.appendChild(actions); card.appendChild(img); card.appendChild(h3); card.appendChild(meta); productsGrid.appendChild(card); }); visibleCountEl && (visibleCountEl.textContent = filtered.length); totalCountEl && (totalCountEl.textContent = all.length); }
+    searchInput.addEventListener('input', renderProducts); orientationFilter.addEventListener('change', renderProducts);
+
+    function addToCart(prod){ const existing = cart.find(i=> i.id===prod.id); if(existing) existing.qty++; else cart.push({ id:prod.id, name:prod.name, price:prod.price, img:prod.img, qty:1 }); localStorage.setItem('framestudio_cart_v1', JSON.stringify(cart)); renderCart(); renderCartBadge(); pushToast(`${prod.name} added to cart`); }
+
+    function renderCart(){ const itemsEl = document.getElementById('cartItems'); const footer = document.getElementById('cartFooter'); itemsEl.innerHTML=''; if(cart.length===0){ itemsEl.innerHTML='<div class="muted">Your cart is empty.</div>'; footer.style.display='none'; document.getElementById('cartTotal').textContent=''; return; } footer.style.display='block'; cart.forEach(it=>{ const row=document.createElement('div'); row.className='cart-item'; const img=document.createElement('img'); img.className='thumb-small'; img.src=it.img; img.onerror=function(){ this.onerror=null; this.src = svgThumb(it.name,600,850); }; const inner=document.createElement('div'); inner.style.flex='1'; inner.innerHTML=`<div style=
